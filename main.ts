@@ -6,8 +6,9 @@
 //
 //   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts --input <snapshot.json>
 
-import { cpSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { boardIssue, buildRadar, dataScript, parseSnapshot } from './lib/model.ts';
 import { buildDossier } from './vendor/makefun-board.ts';
 
@@ -24,9 +25,10 @@ function outputDir(): string {
 }
 
 function main(): void {
-  const input = inputPath(process.argv.slice(2));
-  if (input === null) {
-    console.error('usage: node main.ts --input <snapshot.json>');
+  const input = inputPath(process.argv.slice(2))
+    ?? join(process.env.MAKEFUN_INPUT_DIR ?? '/input', 'snapshot.json');
+  if (!existsSync(input)) {
+    console.error(`snapshot not found: ${input}`);
     process.exit(1);
   }
   const snapshot = parseSnapshot(readFileSync(input, 'utf8'));
@@ -39,8 +41,9 @@ function main(): void {
   mkdirSync(out, { recursive: true });
   writeFileSync(join(out, 'board.json'), JSON.stringify({ rows: board }) + '\n');
   writeFileSync(join(out, 'data.js'), dataScript(radar));
-  cpSync('dashboard', join(out, 'dashboard'), { recursive: true });
-  cpSync('screenshots', join(out, 'screenshots'), { recursive: true });
+  const here = dirname(fileURLToPath(import.meta.url));
+  cpSync(join(here, 'dashboard'), join(out, 'dashboard'), { recursive: true });
+  cpSync(join(here, 'screenshots'), join(out, 'screenshots'), { recursive: true });
   writeFileSync(join(out, 'dossier.json'), buildDossier(out, { text_max_bytes: 65536 }));
   console.log(`wrote ${board.length} rows to ${out}/board.json`);
 }
