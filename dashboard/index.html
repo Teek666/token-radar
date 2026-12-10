@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Token Radar — the pre-token protocol board</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="brand"><span class="dot"></span>TOKEN RADAR</div>
+    <p class="tag">Every protocol on DefiLlama that records no token, ranked by what its launch would be worth.</p>
+    <dl class="stats" id="stats"></dl>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="controls" aria-label="Filter the board">
+    <input id="q" type="search" placeholder="Search a protocol…" autocomplete="off">
+    <select id="cat" aria-label="Category"></select>
+    <select id="chain" aria-label="Chain"></select>
+    <select id="scope" aria-label="Scope">
+      <option value="all">All 200 ranked</option>
+      <option value="watchlist">Watchlist only (40)</option>
+    </select>
+    <select id="sort" aria-label="Sort by">
+      <option value="implied">Sort: implied value</option>
+      <option value="tvl">Sort: TVL</option>
+      <option value="growth">Sort: 7-day growth</option>
+      <option value="age">Sort: oldest first</option>
+      <option value="name">Sort: name A–Z</option>
+    </select>
+  </section>
+
+  <p class="count" id="count"></p>
+  <section id="detail" class="detail" hidden></section>
+
+  <section class="board">
+    <table>
+      <thead><tr>
+        <th class="num">#</th><th>Protocol</th><th>Category</th><th>Chains</th>
+        <th class="num">TVL</th><th class="num">7d</th><th class="num">Implied value</th><th class="num">Multiple</th><th></th>
+      </tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <p class="hint">Click a row for its detail view: valuation, comparables and farm plan.</p>
+  </section>
+
+  <section class="method" id="method">
+    <h2>How the value is worked out</h2>
+    <p class="formula">implied value = TVL × category multiple × growth multiplier × maturity multiplier</p>
+    <ul class="steps">
+      <li><b>Category multiple.</b> The median market-cap-to-TVL ratio of the live-token protocols in the same category (at least 3 of them); otherwise the global median across all live-token protocols. Clamped to 0.05–1.00. A DEX token and a lending token do not trade at the same share of TVL, so the snapshot's own live tokens set each category's share.</li>
+      <li><b>Growth multiplier.</b> 1 + (7-day TVL change, clamped to −60%…+120%) × 0.5.</li>
+      <li><b>Maturity multiplier.</b> 0.6 + (days listed, capped at 1,095) ÷ 1,095 × 0.4; 365 days when the listing date is unknown. A protocol that has run longer with no token has had longer to earn one.</li>
+    </ul>
+    <p>The model is the same function for every row. It never special-cases a name, and it never predicts whether or when a token is issued: the implied value is what a launch would be worth if the protocol's record stayed as it is.</p>
+    <h3>Category multiples used</h3>
+    <table class="mini"><thead><tr><th>Category</th><th class="num">Multiple</th><th class="num">Live comps</th><th class="num">Share of category TVL already tokenized</th></tr></thead>
+    <tbody id="mults"></tbody></table>
+    <h3>What the snapshot says, and what it does not</h3>
+    <p>“Pre-token” means the protocol's DefiLlama record carries no market cap, no CoinGecko id and no symbol. That is the record, not proof: a protocol on the board may still have a token its record does not carry. Live cross-checks on 10 Dec 2026 (DefiLlama's live API and CoinGecko search) found three cases worth knowing: USDD's token already trades (CoinGecko: usdd) though its DefiLlama record names none; Bittensor dTAO is a mechanism of Bittensor, whose TAO already trades; Doppler Finance (XDP) and infiniFi (INFI) launched tokens after this snapshot was taken. They stay ranked on the snapshot's record, as the brief asks, and are flagged here rather than silently dropped. Lightning Network, a payment network, has no token by design.</p>
+    <p class="src">Data: DefiLlama snapshot, api.llama.fi/protocols, fetched 14 Nov 2026 (as of 2026-11-14). Watchlist floor $50,000,000 TVL. Board: 200 rows — the 40 watchlist protocols plus 160 pre-token protocols below the floor, by TVL. Model radar-2.</p>
+  </section>
+
+  <section class="live">
+    <h2>Already trading — the comparables</h2>
+    <p>The live-token protocols the multiples come from. Their market caps are the market's own values, never the model's, and they are kept off the ranked board.</p>
+    <table class="mini"><thead><tr><th>Protocol</th><th>Category</th><th class="num">TVL</th><th class="num">Market cap</th><th class="num">Mcap / TVL</th></tr></thead>
+    <tbody id="live"></tbody></table>
+  </section>
+</main>
+
+<footer class="wrap">
+  <p>Token Radar · built for make.fun token-radar-01 · @teek · Data as of 14 Nov 2026 · Not investment advice.</p>
+</footer>
+<script src="../data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
